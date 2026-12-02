@@ -334,6 +334,13 @@
                 "outbound": "Direct-Out"
             },
             {
+                "domain_suffix": [
+                "haowallpaper.com"
+                ],
+                "action": "route",
+                "outbound": "Default"
+            },
+            {
                 "domain_suffix": [ "ileidian.com", "ghfast.top", "ottiptv.cc", "xiuxitong.com", "pc528.net", "tracker.m-team.cc" ],
                 "action": "route",
                 "outbound": "Direct-Out"
