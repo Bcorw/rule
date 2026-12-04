@@ -1,0 +1,514 @@
+{
+  "$schema": "./schema.json",
+  "log": {
+    "level": "info",
+    "timestamp": true
+  },
+  "http_clients": [
+    {
+      "tag": "proxy-client",
+      "detour": "节点选择"
+    }
+  ],
+  "providers": [
+    {
+      "tag": "L订阅",
+      "type": "remote",
+      "url": "",
+      "path": "./providers/L.yaml",
+      "user_agent": "clash.meta",
+      "update_interval": "6h",
+      "health_check": {
+        "enabled": true,
+        "url": "https://www.gstatic.com/generate_204",
+        "interval": "10m",
+        "timeout": "5s"
+      },
+      "exclude": "(?i)(套餐|官方|官网|订阅|剩余)"
+    },
+    {
+      "tag": "K订阅",
+      "type": "remote",
+      "url": "",
+      "path": "./providers/K.yaml",
+      "user_agent": "clash.meta",
+      "update_interval": "6h",
+      "health_check": {
+        "enabled": true,
+        "url": "https://www.gstatic.com/generate_204",
+        "interval": "10m",
+        "timeout": "5s"
+      },
+      "exclude": "(?i)(套餐|官方|官网|订阅|剩余)"
+    }
+  ],
+  "dns": {
+    "servers": [
+      {
+        "tag": "dns-bootstrap",
+        "type": "udp",
+        "server": "223.5.5.5"
+      },
+      {
+        "tag": "dns-cn",
+        "type": "https",
+        "server": "doh.pub",
+        "path": "/dns-query",
+        "domain_resolver": "dns-bootstrap"
+      },
+      {
+        "tag": "dns-proxy",
+        "type": "https",
+        "server": "dns.google",
+        "domain_resolver": "dns-bootstrap",
+        "detour": "节点选择"
+      }
+    ],
+    "rules": [
+      {
+        "clash_mode": "direct",
+        "server": "dns-cn"
+      },
+      {
+        "clash_mode": "global",
+        "server": "dns-proxy"
+      },
+      {
+        "rule_set": [
+          "microsoft-cn",
+          "google-cn",
+          "games-cn",
+          "cn"
+        ],
+        "server": "dns-cn"
+      }
+    ],
+    "final": "dns-proxy",
+    "strategy": "prefer_ipv4",
+    "reverse_mapping": true
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "interface_name": "singbox_tun",
+      "address": [
+        "172.18.0.1/30"
+      ],
+      "auto_route": true,
+      "strict_route": true,
+      "auto_redirect": true,
+      "route_exclude_address": [
+        "10.0.0.0/8",
+        "100.64.0.0/10",
+        "169.254.0.0/16",
+        "172.16.0.0/12",
+        "192.168.0.0/16"
+      ],
+      "dns_mode": "hijack",
+      "multi_queue": true
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "selector",
+      "tag": "节点选择",
+      "outbounds": [
+        "自动选择",
+        "DIRECT"
+      ],
+      "providers": [
+        "L订阅",
+        "K订阅"
+      ],
+      "default": "自动选择"
+    },
+    {
+      "type": "urltest",
+      "tag": "自动选择",
+      "providers": [
+        "L订阅",
+        "K订阅"
+      ],
+      "url": "https://www.gstatic.com/generate_204",
+      "interval": "3m",
+      "tolerance": 50
+    },
+    {
+      "type": "selector",
+      "tag": "Microsoft",
+      "outbounds": [
+        "节点选择",
+        "DIRECT"
+      ],
+      "default": "节点选择"
+    },
+    {
+      "type": "selector",
+      "tag": "Google",
+      "outbounds": [
+        "节点选择",
+        "DIRECT"
+      ],
+      "providers": [
+        "L订阅",
+        "K订阅"
+      ],
+      "default": "节点选择"
+    },
+    {
+      "type": "selector",
+      "tag": "YouTube",
+      "outbounds": [
+        "节点选择",
+        "DIRECT"
+      ],
+      "default": "节点选择"
+    },
+    {
+      "type": "selector",
+      "tag": "GitHub",
+      "outbounds": [
+        "节点选择",
+        "DIRECT"
+      ],
+      "default": "节点选择"
+    },
+    {
+      "type": "selector",
+      "tag": "Gemini",
+      "outbounds": [
+        "节点选择",
+        "DIRECT"
+      ],
+      "providers": [
+        "L订阅",
+        "K订阅"
+      ],
+      "default": "节点选择"
+    },
+    {
+      "type": "selector",
+      "tag": "OpenAI",
+      "outbounds": [
+        "节点选择",
+        "DIRECT"
+      ],
+      "providers": [
+        "K订阅"
+      ],
+      "default": "节点选择"
+    },
+    {
+      "type": "selector",
+      "tag": "Claude",
+      "outbounds": [
+        "节点选择",
+        "DIRECT"
+      ],
+      "providers": [
+        "K订阅"
+      ],
+      "default": "节点选择"
+    },
+    {
+      "type": "selector",
+      "tag": "Steam",
+      "outbounds": [
+        "节点选择",
+        "DIRECT"
+      ],
+      "default": "节点选择"
+    },
+    {
+      "type": "selector",
+      "tag": "Microsoft-CN",
+      "outbounds": [
+        "DIRECT",
+        "节点选择"
+      ],
+      "default": "DIRECT"
+    },
+    {
+      "type": "selector",
+      "tag": "Steam-CN",
+      "outbounds": [
+        "DIRECT",
+        "节点选择"
+      ],
+      "default": "DIRECT"
+    },
+    {
+      "type": "direct",
+      "tag": "国内直连"
+    },
+    {
+      "type": "direct",
+      "tag": "DIRECT"
+    }
+  ],
+  "route": {
+    "default_domain_resolver": {
+      "server": "dns-cn",
+      "strategy": "prefer_ipv4"
+    },
+    "rules": [
+      {
+        "protocol": "dns",
+        "action": "hijack-dns"
+      },
+      {
+        "port": [
+          20,
+          21,
+          22,
+          23,
+          53,
+          80,
+          123,
+          143,
+          194,
+          443,
+          465,
+          587,
+          853,
+          993,
+          995,
+          998,
+          2052,
+          2053,
+          2082,
+          2083,
+          2086,
+          2095,
+          2096,
+          5222,
+          5228,
+          5229,
+          5230,
+          8080,
+          8443,
+          8880,
+          8888,
+          8889
+        ],
+        "invert": true,
+        "action": "bypass"
+      },
+      {
+        "clash_mode": "direct",
+        "action": "route",
+        "outbound": "DIRECT"
+      },
+      {
+        "clash_mode": "global",
+        "action": "route",
+        "outbound": "节点选择"
+      },
+      {
+        "ip_is_private": true,
+        "action": "route",
+        "outbound": "国内直连"
+      },
+      {
+        "rule_set": "microsoft-cn",
+        "action": "route",
+        "outbound": "Microsoft-CN"
+      },
+      {
+        "rule_set": "google-cn",
+        "action": "route",
+        "outbound": "国内直连"
+      },
+      {
+        "domain_suffix": [
+          "steamchina.com",
+          "steamchina.net"
+        ],
+        "action": "route",
+        "outbound": "Steam-CN"
+      },
+      {
+        "domain_suffix": [
+          "gemini.google.com",
+          "bard.google.com",
+          "aistudio.google.com",
+          "generativelanguage.googleapis.com",
+          "ai.google.dev"
+        ],
+        "action": "route",
+        "outbound": "Gemini"
+      },
+      {
+        "domain_suffix": [
+          "youtube.com",
+          "youtube-nocookie.com",
+          "youtu.be",
+          "ytimg.com",
+          "youtubei.googleapis.com",
+          "googlevideo.com"
+        ],
+        "action": "route",
+        "outbound": "YouTube"
+      },
+      {
+        "domain_suffix": [
+          "openai.com",
+          "chatgpt.com",
+          "oaistatic.com",
+          "oaiusercontent.com"
+        ],
+        "action": "route",
+        "outbound": "OpenAI"
+      },
+      {
+        "domain_suffix": [
+          "claude.ai",
+          "anthropic.com",
+          "claudeusercontent.com"
+        ],
+        "action": "route",
+        "outbound": "Claude"
+      },
+      {
+        "domain_suffix": [
+          "github.com",
+          "githubusercontent.com",
+          "githubassets.com",
+          "github.io",
+          "github.dev",
+          "githubstatus.com"
+        ],
+        "action": "route",
+        "outbound": "GitHub"
+      },
+      {
+        "domain_suffix": [
+          "steampowered.com",
+          "steamcommunity.com",
+          "steamgames.com",
+          "steamusercontent.com",
+          "steamstatic.com",
+          "steam-chat.com",
+          "steamserver.net",
+          "steam-api.com",
+          "steamcontent.com",
+          "steamcdn-a.akamaihd.net"
+        ],
+        "action": "route",
+        "outbound": "Steam"
+      },
+      {
+        "domain_suffix": [
+          "microsoft.com",
+          "microsoftonline.com",
+          "live.com",
+          "office.com",
+          "office365.com",
+          "outlook.com",
+          "windows.com",
+          "azure.com",
+          "visualstudio.com",
+          "xbox.com",
+          "msftconnecttest.com",
+          "msftncsi.com"
+        ],
+        "action": "route",
+        "outbound": "Microsoft"
+      },
+      {
+        "domain_suffix": [
+          "google.com",
+          "googleapis.com",
+          "gstatic.com",
+          "googleusercontent.com",
+          "google.co",
+          "google.dev",
+          "googleblog.com",
+          "googlesource.com"
+        ],
+        "action": "route",
+        "outbound": "Google"
+      },
+      {
+        "rule_set": "games-cn",
+        "action": "route",
+        "outbound": "国内直连"
+      },
+      {
+        "rule_set": "cn",
+        "action": "route",
+        "outbound": "国内直连"
+      },
+      {
+        "rule_set": "cnip",
+        "action": "route",
+        "outbound": "国内直连"
+      },
+      {
+        "action": "route",
+        "outbound": "节点选择"
+      }
+    ],
+    "rule_set": [
+      {
+        "tag": "microsoft-cn",
+        "type": "remote",
+        "format": "binary",
+        "path": "./ruleset/microsoft-cn.srs",
+        "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/microsoft-cn.srs",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "google-cn",
+        "type": "remote",
+        "format": "binary",
+        "path": "./ruleset/google-cn.srs",
+        "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/google-cn.srs",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "games-cn",
+        "type": "remote",
+        "format": "binary",
+        "path": "./ruleset/games-cn.srs",
+        "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/games-cn.srs",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "cn",
+        "type": "remote",
+        "format": "binary",
+        "path": "./ruleset/cn.srs",
+        "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/cn.srs",
+        "update_interval": "24h"
+      },
+      {
+        "tag": "cnip",
+        "type": "remote",
+        "format": "binary",
+        "path": "./ruleset/cnip.srs",
+        "url": "https://github.com/DustinWin/ruleset_geodata/releases/download/sing-box-ruleset/cnip.srs",
+        "update_interval": "24h"
+      }
+    ],
+    "final": "节点选择",
+    "auto_detect_interface": true,
+    "default_http_client": "proxy-client"
+  },
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "path": "./cache.db",
+      "store_dns": false
+    },
+    "clash_api": {
+      "external_controller": "0.0.0.0:9090",
+      "external_ui": "ui",
+      "external_ui_download_url": "https://github.com/Zephyruso/zashboard/archive/gh-pages-misans-only.zip",
+      "secret": "",
+      "access_control_allow_private_network": true
+    },
+    "urltest_unified_delay": true
+  }
+}
