@@ -1,0 +1,433 @@
+{
+  "$schema": "./schema.json",
+  "providers": [
+    {
+      "tag": "L-DY",
+      "type": "remote",
+      "url": "",
+      "path": "./providers/L-DY.yaml",
+      "update_interval": "12h",
+      "health_check": {
+        "enabled": true,
+        "url": "https://www.gstatic.com/generate_204",
+        "interval": "10m",
+        "timeout": "5s"
+      },
+      "exclude": "(?i)(套餐|官方|官网|订阅|剩余)",
+      "http_client": "provider-client"
+    },
+    {
+      "tag": "K-DY",
+      "type": "remote",
+      "url": "",
+      "path": "./providers/K-DY.yaml",
+      "update_interval": "12h",
+      "health_check": {
+        "enabled": true,
+        "url": "https://www.gstatic.com/generate_204",
+        "interval": "10m",
+        "timeout": "5s"
+      },
+      "exclude": "(?i)(套餐|官方|官网|订阅|剩余)",
+      "http_client": "provider-client"
+    },
+    {
+      "tag": "N-DY",
+      "type": "remote",
+      "url": "",
+      "path": "./providers/N-DY.yaml",
+      "update_interval": "12h",
+      "health_check": {
+        "enabled": true,
+        "url": "https://www.gstatic.com/generate_204",
+        "interval": "10m",
+        "timeout": "5s"
+      },
+      "exclude": "(?i)(套餐|官方|官网|订阅|剩余|流量|双鱼座|教育)",
+      "http_client": "provider-client"
+    }
+  ],
+  "http_clients": [
+    {
+      "tag": "provider-client",
+      "detour": "Direct-Out",
+      "headers": {
+        "User-Agent": "clash.meta"
+      }
+    },
+    {
+      "tag": "proxy-client",
+      "detour": "Default"
+    }
+  ],
+  "services": [
+    {
+      "type": "api",
+      "listen": "::",
+      "listen_port": 9999,
+      "secret": "singbox",
+      "access_control_allow_private_network": true
+    }
+  ],
+  "experimental": {
+    "cache_file": {
+      "enabled": true,
+      "store_dns": false
+    },
+    "clash_api": {
+      "external_controller": "0.0.0.0:9090",
+      "external_ui": "ui",
+      "external_ui_download_url": "https://github.com/Zephyruso/zashboard/archive/gh-pages-misans-only.zip",
+      "secret": "singbox",
+      "access_control_allow_private_network": true
+    },
+    "urltest_unified_delay": true
+  },
+  "log": {
+    "level": "info",
+    "timestamp": true
+  },
+  "dns": {
+    "servers": [
+      {
+        "tag": "boot_dns",
+        "type": "udp",
+        "server": "119.29.29.29"
+      },
+      {
+        "tag": "proxy_dns",
+        "type": "https",
+        "server": "8.8.8.8",
+        "detour": "Default"
+      },
+      {
+        "tag": "cn_dns",
+        "type": "https",
+        "server": "doh.pub",
+        "path": "/dns-query",
+        "domain_resolver": "boot_dns"
+      }
+    ],
+    "rules": [
+      {
+        "query_type": "AAAA",
+        "action": "predefined",
+        "rcode": "NOERROR"
+      },
+      {
+        "clash_mode": "direct",
+        "server": "cn_dns"
+      },
+      {
+        "clash_mode": "global",
+        "server": "proxy_dns"
+      },
+      {
+        "rule_set": "geosite/gfw",
+        "action": "route",
+        "server": "proxy_dns"
+      },
+      {
+        "domain_suffix": [
+          "googleapis.cn"
+        ],
+        "server": "proxy_dns"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "action": "route",
+        "rules": [
+          {
+            "domain_suffix": [
+              "ileidian.com"
+            ]
+          },
+          {
+            "rule_set": "geosite/cn"
+          }
+        ],
+        "server": "cn_dns"
+      },
+      {
+        "action": "route",
+        "server": "proxy_dns"
+      }
+    ]
+  },
+  "inbounds": [
+    {
+      "type": "tun",
+      "tag": "tun-in",
+      "interface_name": "singbox_tun",
+      "address": [
+        "172.18.0.1/30"
+      ],
+      "auto_route": true,
+      "route_exclude_address": [
+        "10.0.0.0/8",
+        "100.64.0.0/10",
+        "169.254.0.0/16",
+        "172.16.0.0/12",
+        "192.0.0.0/24",
+        "192.168.0.0/16"
+      ],
+      "strict_route": true,
+      "dns_mode": "hijack"
+    },
+    {
+      "type": "mixed",
+      "tag": "mixed-in",
+      "listen": "127.0.0.1",
+      "listen_port": 7890
+    }
+  ],
+  "outbounds": [
+    {
+      "type": "selector",
+      "tag": "Default",
+      "outbounds": [
+        "Auto",
+        "Direct-Out"
+      ],
+      "default": "Auto",
+      "interrupt_exist_connections": true,
+      "providers": [
+        "L-DY",
+        "K-DY"
+      ]
+    },
+    {
+      "type": "urltest",
+      "tag": "Auto",
+      "providers": [
+        "L-DY",
+        "K-DY"
+      ],
+      "interval": "3m",
+      "tolerance": 50,
+      "exclude": "(?i)(香港|🇭🇰|hong kong)"
+    },
+    {
+      "type": "selector",
+      "tag": "AI-Service",
+      "interrupt_exist_connections": true,
+      "providers": [
+        "K-DY",
+        "N-DY"
+      ],
+      "include": "(?i)(新加坡|🇸🇬|Singapore|日本|🇯🇵|Japan|台湾|🇹🇼|Taiwan)"
+    },
+    {
+      "type": "selector",
+      "tag": "Telegram",
+      "outbounds": [
+        "Default",
+        "Auto"
+      ]
+    },
+    {
+      "type": "direct",
+      "tag": "Direct-Out"
+    }
+  ],
+  "route": {
+    "final": "Default",
+    "auto_detect_interface": true,
+    "default_http_client": "proxy-client",
+    "default_domain_resolver": {
+      "server": "boot_dns"
+    },
+    "rule_set": [
+      {
+        "tag": [
+          "geosite/cn",
+          "geoip/cn",
+          "geosite/category-games-!cn@cn",
+          "geosite/gfw",
+          "geosite/category-ai-!cn",
+          "geoip/telegram",
+          "geosite/telegram"
+        ],
+        "type": "remote",
+        "format": "binary",
+        "url": "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/sing/geo/{tag}.srs",
+        "update_interval": "24h"
+      }
+    ],
+    "rules": [
+      {
+        "network": "icmp",
+        "action": "route",
+        "outbound": "Direct-Out"
+      },
+      {
+        "port": [
+          20,
+          21,
+          22,
+          23,
+          53,
+          80,
+          123,
+          143,
+          194,
+          443,
+          465,
+          587,
+          853,
+          993,
+          995,
+          998,
+          2052,
+          2053,
+          2082,
+          2083,
+          2086,
+          2095,
+          2096,
+          5222,
+          5228,
+          5229,
+          5230,
+          8080,
+          8443,
+          8880,
+          8888,
+          8889
+        ],
+        "invert": true,
+        "action": "route",
+        "outbound": "Direct-Out"
+      },
+      {
+        "action": "sniff"
+      },
+      {
+        "type": "logical",
+        "mode": "and",
+        "rules": [
+          {
+            "port": 443
+          },
+          {
+            "network": "udp"
+          },
+          {
+            "rule_set": "geosite/cn",
+            "invert": true
+          },
+          {
+            "rule_set": "geoip/cn",
+            "invert": true
+          }
+        ],
+        "action": "reject"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "protocol": "dns"
+          },
+          {
+            "port": 53
+          }
+        ],
+        "action": "hijack-dns"
+      },
+      {
+        "clash_mode": "direct",
+        "outbound": "Direct-Out"
+      },
+      {
+        "clash_mode": "global",
+        "outbound": "Default"
+      },
+      {
+        "ip_is_private": true,
+        "action": "route",
+        "outbound": "Direct-Out"
+      },
+      {
+        "protocol": "bittorrent",
+        "action": "route",
+        "outbound": "Direct-Out"
+      },
+      {
+        "domain_suffix": [
+          "ileidian.com",
+          "ghfast.top",
+          "ottiptv.cc",
+          "xiuxitong.com",
+          "pc528.net",
+          "tracker.m-team.cc"
+        ],
+        "action": "route",
+        "outbound": "Direct-Out"
+      },
+      {
+        "domain_suffix": [
+          "googleapis.cn",
+          "push.apple.com"
+        ],
+        "action": "route",
+        "outbound": "Default"
+      },
+      {
+        "type": "logical",
+        "mode": "or",
+        "rules": [
+          {
+            "domain": [
+              "ic.adobe.io",
+              "cc-api-data.adobe.io"
+            ]
+          },
+          {
+            "domain_regex": "^[a-z\\d]{10}\\.adobe\\.io$"
+          },
+          {
+            "domain_suffix": "adobestats.io"
+          }
+        ],
+        "action": "reject"
+      },
+      {
+        "rule_set": "geosite/telegram",
+        "action": "route",
+        "outbound": "Telegram"
+      },
+      {
+        "rule_set": "geosite/category-ai-!cn",
+        "action": "route",
+        "outbound": "AI-Service"
+      },
+      {
+        "rule_set": "geosite/category-games-!cn@cn",
+        "action": "route",
+        "outbound": "Direct-Out"
+      },
+      {
+        "rule_set": "geosite/gfw",
+        "action": "route",
+        "outbound": "Default"
+      },
+      {
+        "action": "resolve",
+        "route_only": true
+      },
+      {
+        "rule_set": "geoip/telegram",
+        "action": "route",
+        "outbound": "Telegram"
+      },
+      {
+        "rule_set": "geoip/cn",
+        "action": "route",
+        "outbound": "Direct-Out"
+      }
+    ]
+  }
+}
