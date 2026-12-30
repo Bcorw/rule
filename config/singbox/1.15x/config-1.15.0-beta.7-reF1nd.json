@@ -6,7 +6,6 @@
       "type": "remote",
       "url": "",
       "path": "./providers/L-DY.yaml",
-      "user_agent": "clash.meta",
       "update_interval": "12h",
       "health_check": {
         "enabled": true,
@@ -14,14 +13,14 @@
         "interval": "10m",
         "timeout": "5s"
       },
-      "exclude": "(?i)(套餐|官方|官网|订阅|剩余)"
+      "exclude": "(?i)(套餐|官方|官网|订阅|剩余)",
+      "http_client": "provider-client"
     },
     {
       "tag": "K-DY",
       "type": "remote",
       "url": "",
       "path": "./providers/K-DY.yaml",
-      "user_agent": "clash.meta",
       "update_interval": "12h",
       "health_check": {
         "enabled": true,
@@ -29,14 +28,14 @@
         "interval": "10m",
         "timeout": "5s"
       },
-      "exclude": "(?i)(套餐|官方|官网|订阅|剩余)"
+      "exclude": "(?i)(套餐|官方|官网|订阅|剩余)",
+      "http_client": "provider-client"
     },
     {
       "tag": "N-DY",
       "type": "remote",
       "url": "",
       "path": "./providers/N-DY.yaml",
-      "user_agent": "clash.meta",
       "update_interval": "12h",
       "health_check": {
         "enabled": true,
@@ -44,7 +43,21 @@
         "interval": "10m",
         "timeout": "5s"
       },
-      "exclude": "(?i)(套餐|官方|官网|订阅|剩余|流量|双鱼座|教育)"
+      "exclude": "(?i)(套餐|官方|官网|订阅|剩余|流量|双鱼座|教育)",
+      "http_client": "provider-client"
+    }
+  ],
+  "http_clients": [
+    {
+      "tag": "provider-client",
+      "detour": "Direct-Out",
+      "headers": {
+        "User-Agent": "clash.meta"
+      }
+    },
+    {
+      "tag": "proxy-client",
+      "detour": "Default"
     }
   ],
   "services": [
@@ -167,7 +180,7 @@
       "type": "mixed",
       "tag": "mixed-in",
       "listen": "127.0.0.1",
-      "listen_port": 6680
+      "listen_port": 7890
     }
   ],
   "outbounds": [
@@ -416,11 +429,5 @@
         "outbound": "Direct-Out"
       }
     ]
-  },
-  "http_clients": [
-    {
-      "tag": "proxy-client",
-      "detour": "Default"
-    }
-  ]
+  }
 }
