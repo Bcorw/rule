@@ -47,12 +47,6 @@
       "exclude": "(?i)(套餐|官方|官网|订阅|剩余|流量|双鱼座|教育)"
     }
   ],
-  "http_clients": [
-    {
-      "tag": "proxy-client",
-      "detour": "Default"
-    }
-  ],
   "services": [
     {
       "type": "api",
@@ -173,7 +167,7 @@
       "type": "mixed",
       "tag": "mixed-in",
       "listen": "127.0.0.1",
-      "listen_port": 7890
+      "listen_port": 6680
     }
   ],
   "outbounds": [
@@ -408,7 +402,8 @@
         "outbound": "Default"
       },
       {
-        "action": "resolve"
+        "action": "resolve",
+        "route_only": true
       },
       {
         "rule_set": "geoip/telegram",
@@ -421,5 +416,11 @@
         "outbound": "Direct-Out"
       }
     ]
-  }
+  },
+  "http_clients": [
+    {
+      "tag": "proxy-client",
+      "detour": "Default"
+    }
+  ]
 }
